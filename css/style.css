@@ -24,33 +24,34 @@
 }
 /* Body-copy companion to ThaumMono. JetBrains Mono's natural 600-unit
    advance is size-adjusted to ThaumMono's 768-unit cell, so prose wraps on
-   the same 80ch grid without changing the site-wide leading. The four
-   declared weights mirror ThaumMono's existing interactive weight steps. */
+   the same 80ch grid without changing the site-wide leading. The declared
+   weights sit one ThaumMono step heavier than the requested weight, since
+   JetBrains reads thinner than ThaumMono at the same nominal weight. */
 @font-face {
   font-family: "JetBrainsMonoBody";
   src: url("../fonts/jetbrains-mono/JetBrainsMono-Light.woff2") format("woff2");
-  font-weight: 80;
+  font-weight: 100;
   font-display: swap;
   size-adjust: 125%;
 }
 @font-face {
   font-family: "JetBrainsMonoBody";
   src: url("../fonts/jetbrains-mono/JetBrainsMono-Regular.woff2") format("woff2");
-  font-weight: 160;
+  font-weight: 80 120;
   font-display: swap;
   size-adjust: 125%;
 }
 @font-face {
   font-family: "JetBrainsMonoBody";
   src: url("../fonts/jetbrains-mono/JetBrainsMono-Medium.woff2") format("woff2");
-  font-weight: 320;
+  font-weight: 160 260;
   font-display: swap;
   size-adjust: 125%;
 }
 @font-face {
   font-family: "JetBrainsMonoBody";
   src: url("../fonts/jetbrains-mono/JetBrainsMono-Bold.woff2") format("woff2");
-  font-weight: 640;
+  font-weight: 320 800;
   font-display: swap;
   size-adjust: 125%;
 }
@@ -84,8 +85,12 @@
   /* body-copy calibration: glyphs render at --body-copy-scale of the grid
      size, and the freed horizontal space is refilled with letter-spacing so
      every character still lands on the exact ThaumMono cell (0.75em = 12px
-     at --tg-size 16px). One number tunes the whole site's body copy. */
-  --body-copy-scale: 0.8;
+     at --tg-size 16px). Leading runs at --body-copy-leading of the grid
+     line — body copy sets its own rhythm once it is smaller than the grid
+     face. --body-copy-scale tunes width+tracking together; one number per
+     axis. */
+  --body-copy-scale: 0.75;
+  --body-copy-leading: 0.8;
 }
 * { box-sizing: border-box; margin: 0; }
 html {
@@ -402,11 +407,12 @@ footer.site .tg-shell {
   font-size: inherit;
   line-height: inherit;
 }
-/* Prose keeps the exact ThaumMono grid geometry while switching to the
+/* Prose keeps the exact ThaumMono horizontal grid while switching to the
    companion body face. Glyphs shrink by --body-copy-scale and letter-spacing
    refills the cell (0.75em advance + spacing = one full ThaumMono cell), so
-   line breaks and the site-wide vertical rhythm are unchanged. Titles,
-   controls, and visual text remain ThaumMono. */
+   line breaks are unchanged; leading runs tighter via --body-copy-leading
+   since the smaller face needs less air. Titles, controls, and visual text
+   remain ThaumMono. */
 .portfolio-slice-description,
 .portfolio-custom-block p,
 .portfolio-custom-media-wrap p,
@@ -416,7 +422,7 @@ footer.site .tg-shell {
   font-kerning: none;
   font-variant-ligatures: none;
   font-size: calc(var(--tg-size) * var(--body-copy-scale));
-  line-height: calc(var(--tg-size) * var(--tg-line));
+  line-height: calc(var(--tg-size) * var(--body-copy-leading));
   letter-spacing: calc(var(--tg-size) * 0.75 * (1 - var(--body-copy-scale)));
 }
 .portfolio-slice-title {
@@ -1206,9 +1212,10 @@ footer.site .tg-shell {
   left: 120px;
   top: 120px;
   /* exact body-copy treatment: the cell total (0.75em advance + spacing)
-     lands on the same 12px grid as the ThaumMono square above. */
+     lands on the same 12px grid as the ThaumMono square above, with the
+     body copy's tighter leading. */
   font-size: calc(var(--tg-size) * var(--body-copy-scale));
-  line-height: calc(var(--tg-size) * var(--tg-line));
+  line-height: calc(var(--tg-size) * var(--body-copy-leading));
   letter-spacing: calc(var(--tg-size) * 0.75 * (1 - var(--body-copy-scale)));
   color: var(--ph);
 }
