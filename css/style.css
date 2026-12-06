@@ -22,6 +22,38 @@
   font-weight: 640;
   font-display: swap;
 }
+/* Body-copy companion to ThaumMono. JetBrains Mono's natural 600-unit
+   advance is size-adjusted to ThaumMono's 768-unit cell, so prose wraps on
+   the same 80ch grid without changing the site-wide leading. The four
+   declared weights mirror ThaumMono's existing interactive weight steps. */
+@font-face {
+  font-family: "JetBrainsMonoBody";
+  src: url("../fonts/jetbrains-mono/JetBrainsMono-Light.woff2") format("woff2");
+  font-weight: 80;
+  font-display: swap;
+  size-adjust: 125%;
+}
+@font-face {
+  font-family: "JetBrainsMonoBody";
+  src: url("../fonts/jetbrains-mono/JetBrainsMono-Regular.woff2") format("woff2");
+  font-weight: 160;
+  font-display: swap;
+  size-adjust: 125%;
+}
+@font-face {
+  font-family: "JetBrainsMonoBody";
+  src: url("../fonts/jetbrains-mono/JetBrainsMono-Medium.woff2") format("woff2");
+  font-weight: 320;
+  font-display: swap;
+  size-adjust: 125%;
+}
+@font-face {
+  font-family: "JetBrainsMonoBody";
+  src: url("../fonts/jetbrains-mono/JetBrainsMono-Bold.woff2") format("woff2");
+  font-weight: 640;
+  font-display: swap;
+  size-adjust: 125%;
+}
 @property --slice-media-overlay-alpha {
   syntax: "<number>";
   inherits: true;
@@ -48,6 +80,7 @@
   --tg-pad: 2ch;
   --site-frame-width: 80ch;
   --site-frame-pad: 2ch;
+  --body-copy-font: "JetBrainsMonoBody", "JetBrains Mono", monospace;
 }
 * { box-sizing: border-box; margin: 0; }
 html {
@@ -363,6 +396,19 @@ footer.site .tg-shell {
 .portfolio-custom-block p {
   font-size: inherit;
   line-height: inherit;
+}
+/* Prose keeps the exact ThaumMono grid geometry while switching to the
+   companion body face. Titles, controls, and visual text remain ThaumMono. */
+.portfolio-slice-description,
+.portfolio-custom-block p,
+.portfolio-custom-media-wrap p,
+.about-me-copy p,
+.tm-copy {
+  font-family: var(--body-copy-font);
+  font-kerning: none;
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  line-height: var(--tg-line);
 }
 .portfolio-slice-title {
   font-weight: 160;

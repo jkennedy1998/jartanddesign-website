@@ -1683,10 +1683,12 @@ function buildPortfolioSlice(slice, index) {
   } else if (slice.type === "custom-with-copy" && slice.html) {
     appendStandardCopy();
     const custom = document.createElement("div");
+    custom.className = "portfolio-custom-block";
     custom.innerHTML = slice.html;
     inner.append(custom);
   } else if (slice.type === "custom" && slice.html) {
     const custom = document.createElement("div");
+    custom.className = "portfolio-custom-block";
     custom.innerHTML = slice.html;
     inner.append(custom);
   } else if (slice.type === "video-accordion" && Array.isArray(slice.sections)) {
