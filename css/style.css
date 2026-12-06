@@ -89,7 +89,7 @@
      line — body copy sets its own rhythm once it is smaller than the grid
      face. --body-copy-scale tunes width+tracking together; one number per
      axis. */
-  --body-copy-scale: 0.75;
+  --body-copy-scale: 0.85;
   --body-copy-leading: 0.8;
 }
 * { box-sizing: border-box; margin: 0; }
@@ -494,6 +494,17 @@ footer.site .tg-shell {
 .portfolio-slice-description-row {
   display: grid;
   grid-template-columns: 5ch minmax(0, 1fr);
+  /* Row 1 holds both the ThaumMono toggle icon (full --tg-size cell) and the
+     body-copy preview text (shrunk to --body-copy-scale/leading) side by
+     side. Left to "auto", the row's height follows the TALLER icon, leaving
+     slack below the shorter preview line that the body-copy's own wrapped
+     lines never have — reading as the preview's first line sitting in a
+     looser, different leading than the rest (J 2026-12-06). Pinning row 1 to
+     the exact body-copy line height keeps every line's leading identical;
+     the icon is a small glyph and reads fine sitting slightly into its row's
+     bottom padding rather than stretching the row to its own full cell.
+     Row 2 (the expanded text) still sizes itself normally. */
+  grid-template-rows: calc(var(--tg-size) * var(--body-copy-leading)) auto;
   align-items: start;
 }
 .portfolio-slice-description-row.is-static {
@@ -537,7 +548,17 @@ footer.site .tg-shell {
   margin-bottom: 0;
   color: var(--slice-desc-color, inherit);
 }
-.portfolio-slice-description-preview {
+.portfolio-slice-description-preview.home-dissolve {
+  /* Compound selector on purpose: `.home-dissolve` alone (defined later in
+     this file, same specificity as a bare `.portfolio-slice-description-
+     preview`) sets `display: inline-block` for its general inline-text use
+     cases. At equal specificity, source order would let that win here,
+     silently flipping this grid-item preview line to inline-block — which
+     opens an inline-formatting-context descender gap beneath it (the
+     classic "mystery space under inline-block" quirk) that the next
+     (block-level) expanded line doesn't share, reading as the preview line
+     having its own, looser leading (J 2026-12-06). The compound selector's
+     higher specificity guarantees `block` wins regardless of file order. */
   display: block;
   min-width: 0;
 }
