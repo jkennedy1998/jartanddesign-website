@@ -63,7 +63,7 @@ for (const entry of entries) {
   dedupedEntries.push(entry);
 }
 
-const escapeTemplate = (text) => text.replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
+const escapeTemplate = (text) => text.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
 const renderEntry = (entry) => entry.sourceSlice
   ? `    { sourceSlice: ${JSON.stringify(entry.sourceSlice)} }`
   : `    {\n      mediaDir: ${JSON.stringify(entry.mediaDir)},\n      mediaFiles: ${JSON.stringify(entry.mediaFiles)},\n      sourceText: \`${escapeTemplate(entry.sourceText)}\`\n    }`;

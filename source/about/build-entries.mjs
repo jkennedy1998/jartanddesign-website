@@ -57,7 +57,7 @@ for (const entry of entries) {
   dedupedEntries.push(entry);
 }
 
-const escapeTemplate = (text) => text.replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
+const escapeTemplate = (text) => text.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
 const content = `window.PORTFOLIO_PAGE_SOURCE = {\n  about: [\n${dedupedEntries.map((entry) => `    {\n      mediaDir: ${JSON.stringify(entry.mediaDir)},\n      mediaFiles: ${JSON.stringify(entry.mediaFiles)},\n      sourceText: \`${escapeTemplate(entry.sourceText)}\`\n    }`).join(',\n')}\n  ]\n};\n`;
 
 await writeFile(path.join(rootDir, 'entries.js'), content);

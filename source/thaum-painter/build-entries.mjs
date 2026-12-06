@@ -59,7 +59,7 @@ for (const entry of entries) {
   dedupedEntries.push(entry);
 }
 
-const escapeTemplate = (text) => text.replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
+const escapeTemplate = (text) => text.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
 const sourceEntries = dedupedEntries.map((entry) => `    {\n      mediaDir: ${JSON.stringify(entry.mediaDir)},\n      mediaFiles: ${JSON.stringify(entry.mediaFiles)},\n      sourceText: \`${escapeTemplate(entry.sourceText)}\`\n    }`).join(',\n');
 const content = `window.PORTFOLIO_SLICE_SOURCE = Object.assign(window.PORTFOLIO_SLICE_SOURCE || {}, {\n  "thaum-painter": [\n${sourceEntries}\n  ]\n});\nwindow.PORTFOLIO_PAGE_SOURCE = {\n  "thaum-painter": window.PORTFOLIO_SLICE_SOURCE["thaum-painter"]\n};\n`;
 

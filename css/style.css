@@ -81,6 +81,11 @@
   --site-frame-width: 80ch;
   --site-frame-pad: 2ch;
   --body-copy-font: "JetBrainsMonoBody", "JetBrains Mono", monospace;
+  /* body-copy calibration: glyphs render at --body-copy-scale of the grid
+     size, and the freed horizontal space is refilled with letter-spacing so
+     every character still lands on the exact ThaumMono cell (0.75em = 12px
+     at --tg-size 16px). One number tunes the whole site's body copy. */
+  --body-copy-scale: 0.8;
 }
 * { box-sizing: border-box; margin: 0; }
 html {
@@ -398,7 +403,10 @@ footer.site .tg-shell {
   line-height: inherit;
 }
 /* Prose keeps the exact ThaumMono grid geometry while switching to the
-   companion body face. Titles, controls, and visual text remain ThaumMono. */
+   companion body face. Glyphs shrink by --body-copy-scale and letter-spacing
+   refills the cell (0.75em advance + spacing = one full ThaumMono cell), so
+   line breaks and the site-wide vertical rhythm are unchanged. Titles,
+   controls, and visual text remain ThaumMono. */
 .portfolio-slice-description,
 .portfolio-custom-block p,
 .portfolio-custom-media-wrap p,
@@ -407,8 +415,9 @@ footer.site .tg-shell {
   font-family: var(--body-copy-font);
   font-kerning: none;
   font-variant-ligatures: none;
-  letter-spacing: 0;
-  line-height: var(--tg-line);
+  font-size: calc(var(--tg-size) * var(--body-copy-scale));
+  line-height: calc(var(--tg-size) * var(--tg-line));
+  letter-spacing: calc(var(--tg-size) * 0.75 * (1 - var(--body-copy-scale)));
 }
 .portfolio-slice-title {
   font-weight: 160;
@@ -1167,6 +1176,47 @@ footer.site .tg-shell {
   padding: 1rem;
   display: flex;
   align-items: end;
+}
+
+/* sketchbook typeface-calibration slice: two 20x20 character squares on the
+   shared 12px cell — the ThaumMono reference and the JetBrains body copy at
+   its live calibration — overlapping diagonally with the intersection left
+   blank, so the two faces can be compared cell for cell. */
+.typeface-calibration {
+  position: relative;
+  width: 360px;
+  height: 360px;
+}
+.typeface-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: pre;
+}
+.typeface-grid-thaum {
+  color: var(--fg);
+  font-size: var(--tg-size);
+  line-height: 1;
+  letter-spacing: 0;
+}
+.typeface-grid-jetbrains {
+  font-family: var(--body-copy-font);
+  left: 120px;
+  top: 120px;
+  /* exact body-copy treatment: the cell total (0.75em advance + spacing)
+     lands on the same 12px grid as the ThaumMono square above. */
+  font-size: calc(var(--tg-size) * var(--body-copy-scale));
+  line-height: calc(var(--tg-size) * var(--tg-line));
+  letter-spacing: calc(var(--tg-size) * 0.75 * (1 - var(--body-copy-scale)));
+  color: var(--ph);
+}
+@media (max-width: 440px) {
+  .typeface-calibration {
+    transform: scale(0.82);
+    transform-origin: top left;
+  }
 }
 
 @media (max-width: 1180px) {
