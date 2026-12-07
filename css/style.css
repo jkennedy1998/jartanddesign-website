@@ -1169,12 +1169,24 @@ footer.site .tg-shell {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* Custom slices are text and artwork, not cards. Keep their content on the
+   same quiet reading measure as a standard slice; specialized pages can opt
+   into a wider measure without inheriting a frame or a horizontal layout. */
 .portfolio-custom-block {
-  min-height: 12rem;
-  border: 1px solid currentColor;
-  padding: 1rem;
-  display: flex;
-  align-items: end;
+  width: min(100%, 52ch);
+  margin: 1rem auto 0;
+}
+
+.portfolio-page[data-portfolio-page="thaum-mono"] .portfolio-custom-block {
+  width: min(100%, 80ch);
+}
+
+.portfolio-page[data-portfolio-page="thaum-mono"] .tm-slice {
+  max-width: 52ch;
+}
+
+.portfolio-page[data-portfolio-page="thaum-mono"] .tm-section {
+  max-width: 100%;
 }
 
 /* Sketchbook typeface-calibration slice: a 25x25 "M" grid-alignment overlay
@@ -1450,7 +1462,7 @@ footer.site .tg-shell {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  max-width: 52ch;
+  width: 100%;
 }
 .about-me-copy p {
   margin: 0;
