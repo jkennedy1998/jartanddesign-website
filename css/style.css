@@ -23,35 +23,15 @@
   font-display: swap;
 }
 /* Body-copy companion to ThaumMono. JetBrains Mono's natural 600-unit
-   advance is size-adjusted to ThaumMono's 768-unit cell, so prose wraps on
-   the same 80ch grid without changing the site-wide leading. The declared
-   weights sit one ThaumMono step heavier than the requested weight, since
-   JetBrains reads thinner than ThaumMono at the same nominal weight. */
+   advance is size-adjusted to ThaumMono's 768-unit cell, then its shared
+   tracking calibration completes the exact 12px character cell. One
+   variable file covers its real 100-800 weight axis, so font-weight maps
+   directly to JetBrains Mono's own named weights (400 regular, 500 medium,
+   700 bold, 800 extrabold) instead of a remapped/offset range. */
 @font-face {
   font-family: "JetBrainsMonoBody";
-  src: url("../fonts/jetbrains-mono/JetBrainsMono-Light.woff2") format("woff2");
-  font-weight: 100;
-  font-display: swap;
-  size-adjust: 125%;
-}
-@font-face {
-  font-family: "JetBrainsMonoBody";
-  src: url("../fonts/jetbrains-mono/JetBrainsMono-Regular.woff2") format("woff2");
-  font-weight: 80 120;
-  font-display: swap;
-  size-adjust: 125%;
-}
-@font-face {
-  font-family: "JetBrainsMonoBody";
-  src: url("../fonts/jetbrains-mono/JetBrainsMono-Medium.woff2") format("woff2");
-  font-weight: 160 260;
-  font-display: swap;
-  size-adjust: 125%;
-}
-@font-face {
-  font-family: "JetBrainsMonoBody";
-  src: url("../fonts/jetbrains-mono/JetBrainsMono-Bold.woff2") format("woff2");
-  font-weight: 320 800;
+  src: url("../fonts/jetbrains-mono/JetBrainsMono-Variable.woff2") format("woff2-variations");
+  font-weight: 100 800;
   font-display: swap;
   size-adjust: 125%;
 }
@@ -82,15 +62,22 @@
   --site-frame-width: 80ch;
   --site-frame-pad: 2ch;
   --body-copy-font: "JetBrainsMonoBody", "JetBrains Mono", monospace;
-  /* body-copy calibration: glyphs render at --body-copy-scale of the grid
-     size, and the freed horizontal space is refilled with letter-spacing so
-     every character still lands on the exact ThaumMono cell (0.75em = 12px
-     at --tg-size 16px). Leading runs at --body-copy-leading of the grid
-     line — body copy sets its own rhythm once it is smaller than the grid
-     face. --body-copy-scale tunes width+tracking together; one number per
-     axis. */
-  --body-copy-scale: 0.85;
-  --body-copy-leading: 0.8;
+  /* Body copy is one hard-set calibrated style everywhere it appears,
+     dialed in by eye against the ThaumMono typegrid on the sketchbook
+     typeface-calibration slice (source/sketchbook/2026/6/entry.md) — that
+     slice's sliders edit these same five values live, so there is exactly
+     one source of truth, never a separate "calibrated" copy. */
+  --body-copy-font-size: 12.95px;
+  --body-copy-line-height: 16.05px;
+  --body-copy-letter-spacing: 2.25px;
+  --body-copy-offset-x: 1.55px;
+  --body-copy-offset-y: 0px;
+  /* The four named JetBrains Mono cuts used by body copy. Keep hierarchy
+     explicit here rather than borrowing ThaumMono's 80/160/320/640 scale. */
+  --body-copy-weight-regular: 400;
+  --body-copy-weight-medium: 500;
+  --body-copy-weight-bold: 700;
+  --body-copy-weight-extrabold: 800;
 }
 * { box-sizing: border-box; margin: 0; }
 html {
@@ -407,12 +394,10 @@ footer.site .tg-shell {
   font-size: inherit;
   line-height: inherit;
 }
-/* Prose keeps the exact ThaumMono horizontal grid while switching to the
-   companion body face. Glyphs shrink by --body-copy-scale and letter-spacing
-   refills the cell (0.75em advance + spacing = one full ThaumMono cell), so
-   line breaks are unchanged; leading runs tighter via --body-copy-leading
-   since the smaller face needs less air. Titles, controls, and visual text
-   remain ThaumMono. */
+/* Prose keeps the exact ThaumMono grid while switching to the companion
+   body face. These five shared values are the single source of truth also
+   used by the calibration specimen below; don't redeclare a separate size,
+   leading, tracking, or offset. */
 .portfolio-slice-description,
 .portfolio-custom-block p,
 .portfolio-custom-media-wrap p,
@@ -421,9 +406,10 @@ footer.site .tg-shell {
   font-family: var(--body-copy-font);
   font-kerning: none;
   font-variant-ligatures: none;
-  font-size: calc(var(--tg-size) * var(--body-copy-scale));
-  line-height: calc(var(--tg-size) * var(--body-copy-leading));
-  letter-spacing: calc(var(--tg-size) * 0.75 * (1 - var(--body-copy-scale)));
+  font-size: var(--body-copy-font-size);
+  line-height: var(--body-copy-line-height);
+  letter-spacing: var(--body-copy-letter-spacing);
+  transform: translate(var(--body-copy-offset-x), var(--body-copy-offset-y));
 }
 .portfolio-slice-title {
   font-weight: 160;
@@ -436,17 +422,21 @@ footer.site .tg-shell {
   transition: color 220ms ease, font-weight 220ms ease;
 }
 .portfolio-slice-description,
-.portfolio-custom-block p {
-  font-weight: 80;
+.portfolio-custom-block p,
+.portfolio-custom-media-wrap p,
+.tm-copy {
+  font-weight: var(--body-copy-weight-regular);
   color: var(--slice-desc-color, inherit);
   transition: color 220ms ease, font-weight 220ms ease;
 }
 .portfolio-slice.is-active .portfolio-slice-title {
   font-weight: 320;
 }
-.portfolio-slice.is-active .portfolio-slice-subtitle,
-.portfolio-slice.is-active .portfolio-slice-description {
+.portfolio-slice.is-active .portfolio-slice-subtitle {
   font-weight: 160;
+}
+.portfolio-slice.is-active .portfolio-slice-description {
+  font-weight: var(--body-copy-weight-medium);
 }
 .portfolio-slice-copy {
   display: flex;
@@ -495,8 +485,8 @@ footer.site .tg-shell {
   display: grid;
   grid-template-columns: 5ch minmax(0, 1fr);
   /* Row 1 holds both the ThaumMono toggle icon (full --tg-size cell) and the
-     body-copy preview text (shrunk to --body-copy-scale/leading) side by
-     side. Left to "auto", the row's height follows the TALLER icon, leaving
+     body-copy preview text (shrunk to --body-copy-font-size/line-height)
+     side by side. Left to "auto", the row's height follows the TALLER icon, leaving
      slack below the shorter preview line that the body-copy's own wrapped
      lines never have — reading as the preview's first line sitting in a
      looser, different leading than the rest (J 2026-12-06). Pinning row 1 to
@@ -504,7 +494,7 @@ footer.site .tg-shell {
      the icon is a small glyph and reads fine sitting slightly into its row's
      bottom padding rather than stretching the row to its own full cell.
      Row 2 (the expanded text) still sizes itself normally. */
-  grid-template-rows: calc(var(--tg-size) * var(--body-copy-leading)) auto;
+  grid-template-rows: var(--body-copy-line-height) auto;
   align-items: start;
 }
 .portfolio-slice-description-row.is-static {
@@ -565,11 +555,11 @@ footer.site .tg-shell {
 .portfolio-slice-description-extra {
   grid-column: 2;
   display: none;
-  font-weight: 80;
+  font-weight: var(--body-copy-weight-regular);
   transition: color 220ms ease, font-weight 220ms ease 70ms;
 }
 .portfolio-slice.is-active .portfolio-slice-description-extra {
-  font-weight: 160;
+  font-weight: var(--body-copy-weight-medium);
 }
 .portfolio-slice.is-expanded .portfolio-slice-description-extra {
   display: block;
@@ -1205,14 +1195,21 @@ footer.site .tg-shell {
   align-items: end;
 }
 
-/* sketchbook typeface-calibration slice: two 20x20 character squares on the
-   shared 12px cell — the ThaumMono reference and the JetBrains body copy at
-   its live calibration — overlapping diagonally with the intersection left
-   blank, so the two faces can be compared cell for cell. */
-.typeface-calibration {
+/* Sketchbook typeface-calibration slice: a 25x25 "M" grid-alignment overlay
+   (ThaumMono square stacked exactly under a JetBrains square, confirming
+   the body-copy style still lands on the ThaumMono typegrid cell), then a
+   ThaumMono reference paragraph (the site's normal weight-as-hierarchy
+   treatment, 80/160/320/640) and a JetBrains body-copy paragraph
+   (400/500/700/800) for actual legibility reading. The JetBrains square and
+   paragraph both read the real --body-copy-* custom properties — the same
+   single source of truth every other body-copy element on the site reads —
+   so this slice's sliders tune the real, hard-set site style live rather
+   than a separate throwaway copy. */
+.typeface-grid-pair {
   position: relative;
-  width: 360px;
-  height: 360px;
+  width: calc(var(--tg-size) * 18.75);
+  height: calc(var(--body-copy-line-height) * 25);
+  margin-bottom: 1.5rem;
 }
 .typeface-grid {
   position: absolute;
@@ -1230,22 +1227,42 @@ footer.site .tg-shell {
 }
 .typeface-grid-jetbrains {
   font-family: var(--body-copy-font);
-  left: 120px;
-  top: 120px;
-  /* exact body-copy treatment: the cell total (0.75em advance + spacing)
-     lands on the same 12px grid as the ThaumMono square above, with the
-     body copy's tighter leading. */
-  font-size: calc(var(--tg-size) * var(--body-copy-scale));
-  line-height: calc(var(--tg-size) * var(--body-copy-leading));
-  letter-spacing: calc(var(--tg-size) * 0.75 * (1 - var(--body-copy-scale)));
+  font-size: var(--body-copy-font-size);
+  line-height: var(--body-copy-line-height);
+  letter-spacing: var(--body-copy-letter-spacing);
+  transform: translate(var(--body-copy-offset-x), var(--body-copy-offset-y));
   color: var(--ph);
 }
-@media (max-width: 440px) {
-  .typeface-calibration {
-    transform: scale(0.82);
-    transform-origin: top left;
-  }
+.typeface-sample + .typeface-sample {
+  margin-top: 1.5rem;
 }
+.typeface-sample p {
+  margin: 0 0 0.5em;
+}
+.typeface-sample p:last-child {
+  margin-bottom: 0;
+}
+.typeface-sample-thaum p {
+  font-family: "ThaumMono", system-ui, monospace;
+  font-kerning: normal;
+  font-variant-ligatures: normal;
+  font-size: var(--tg-size);
+  line-height: 1.4;
+  letter-spacing: 0;
+  transform: none;
+  color: var(--fg);
+}
+.typeface-sample-thaum .tg-w80 { font-weight: 80; }
+.typeface-sample-thaum .tg-w160 { font-weight: 160; }
+.typeface-sample-thaum .tg-w320 { font-weight: 320; }
+.typeface-sample-thaum .tg-w640 { font-weight: 640; }
+.typeface-sample-jetbrains p {
+  color: var(--ph);
+}
+.typeface-sample-jetbrains .jb-w400 { font-weight: var(--body-copy-weight-regular); }
+.typeface-sample-jetbrains .jb-w500 { font-weight: var(--body-copy-weight-medium); }
+.typeface-sample-jetbrains .jb-w700 { font-weight: var(--body-copy-weight-bold); }
+.typeface-sample-jetbrains .jb-w800 { font-weight: var(--body-copy-weight-extrabold); }
 
 @media (max-width: 1180px) {
   .design-labcorp-grid {
@@ -1456,8 +1473,9 @@ footer.site .tg-shell {
 .about-me-copy p {
   margin: 0;
   color: var(--slice-desc-color);
-  font-weight: 160;
+  font-weight: var(--body-copy-weight-medium);
 }
+
 .contact-graph {
   display: grid;
   gap: 0;

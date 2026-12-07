@@ -28,9 +28,9 @@
 }
 
 .tm-copy {
-  font-weight: 160;
-  font-size: 13px;
-  line-height: 1.65;
+  font-weight: var(--body-copy-weight-medium);
+  font-size: var(--body-copy-font-size);
+  line-height: var(--body-copy-line-height);
   margin: 0.6em 0;
 }
 
