@@ -438,6 +438,9 @@ footer.site .tg-shell {
 .portfolio-slice.is-active .portfolio-slice-description {
   font-weight: var(--body-copy-weight-medium);
 }
+/* The reading block stays left-justified on its 52ch measure, but the block
+   itself is centered in the 80ch media frame. Its expander therefore shares
+   the artwork's horizontal anchor instead of hanging off the copy's edge. */
 .portfolio-slice-copy {
   display: flex;
   flex-direction: column;
@@ -445,6 +448,7 @@ footer.site .tg-shell {
   width: min(100%, 52ch);
   min-width: 0;
   max-width: 52ch;
+  margin-inline: auto;
 }
 .portfolio-slice-links {
   display: flex;
@@ -481,82 +485,60 @@ footer.site .tg-shell {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* Slice copy is deliberately vertical: preview first, expanded copy second,
+   then the ThaumMono expander. Both JetBrains text blocks share 400 at rest
+   and 500 while a slice is active; only their reveal differs. */
 .portfolio-slice-description-row {
-  display: grid;
-  grid-template-columns: 5ch minmax(0, 1fr);
-  /* Row 1 holds both the ThaumMono toggle icon (full --tg-size cell) and the
-     body-copy preview text (shrunk to --body-copy-font-size/line-height)
-     side by side. Left to "auto", the row's height follows the TALLER icon, leaving
-     slack below the shorter preview line that the body-copy's own wrapped
-     lines never have — reading as the preview's first line sitting in a
-     looser, different leading than the rest (J 2026-12-06). Pinning row 1 to
-     the exact body-copy line height keeps every line's leading identical;
-     the icon is a small glyph and reads fine sitting slightly into its row's
-     bottom padding rather than stretching the row to its own full cell.
-     Row 2 (the expanded text) still sizes itself normally. */
-  grid-template-rows: var(--body-copy-line-height) auto;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: min(100%, 52ch);
+  min-width: 0;
 }
 .portfolio-slice-description-row.is-static {
+  max-width: 100%;
+}
+.portfolio-slice-description-preview,
+.portfolio-slice-description-extra {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: var(--slice-desc-color, inherit);
+}
+.portfolio-slice-description-preview.home-dissolve {
+  /* The generic dissolve helper is inline by default; descriptions need a
+     full row so the optional remainder starts directly underneath it. */
   display: block;
   min-width: 0;
-  max-width: 100%;
-}
-.portfolio-slice-description-row.is-static .portfolio-slice-description-preview {
-  max-width: 100%;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 .portfolio-slice-description-row.is-static .portfolio-slice-description-extra {
-  max-width: 100%;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-weight: inherit;
+  font-weight: var(--body-copy-weight-regular);
 }
 .portfolio-slice-toggle {
-  grid-column: 1;
-  grid-row: 1;
+  align-self: center;
   border: 0;
   background: transparent;
   color: var(--slice-button-color, inherit);
   padding: 0;
-  margin: 0;
+  margin: 0.75rem 0 0;
   width: 5ch;
-  text-align: left;
-  line-height: inherit;
+  min-height: 3em;
+  text-align: center;
+  line-height: 1;
+  white-space: pre;
   font: inherit;
   cursor: pointer;
+}
+.portfolio-slice-toggle.home-dissolve {
+  display: block;
 }
 .portfolio-slice-toggle:focus-visible {
   outline: none;
 }
-.portfolio-slice-description-preview,
 .portfolio-slice-description-extra {
-  grid-column: 2;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  margin-bottom: 0;
-  color: var(--slice-desc-color, inherit);
-}
-.portfolio-slice-description-preview.home-dissolve {
-  /* Compound selector on purpose: `.home-dissolve` alone (defined later in
-     this file, same specificity as a bare `.portfolio-slice-description-
-     preview`) sets `display: inline-block` for its general inline-text use
-     cases. At equal specificity, source order would let that win here,
-     silently flipping this grid-item preview line to inline-block — which
-     opens an inline-formatting-context descender gap beneath it (the
-     classic "mystery space under inline-block" quirk) that the next
-     (block-level) expanded line doesn't share, reading as the preview line
-     having its own, looser leading (J 2026-12-06). The compound selector's
-     higher specificity guarantees `block` wins regardless of file order. */
-  display: block;
-  min-width: 0;
-}
-.portfolio-slice-description-extra {
-  grid-column: 2;
   display: none;
   font-weight: var(--body-copy-weight-regular);
-  transition: color 220ms ease, font-weight 220ms ease 70ms;
+  transition: color 220ms ease, font-weight 1400ms ease;
 }
 .portfolio-slice.is-active .portfolio-slice-description-extra {
   font-weight: var(--body-copy-weight-medium);
@@ -582,13 +564,13 @@ footer.site .tg-shell {
 }
 .portfolio-accordion-row {
   cursor: pointer;
-  margin-top: 0.5rem;
+  margin: 0.5rem auto 0;
 }
 .portfolio-accordion {
   display: none;
   flex-direction: column;
   gap: 2.5rem;
-  margin-top: 1.25rem;
+  margin: 1.25rem auto 0;
   width: min(100%, 52ch);
 }
 .portfolio-slice.is-accordion-open .portfolio-accordion {

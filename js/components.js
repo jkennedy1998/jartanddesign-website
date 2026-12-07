@@ -196,6 +196,8 @@ function initHomeVideoBackgrounds() {
 }
 
 const DISSOLVE_CANVAS_PAD = 40; // css px of bleed room so a thick animated stroke isn't clipped to the text's tight bounding box
+const SLICE_EXPANDER_CLOSED = "╲▧▩▨╱\n ╲▩╱\n  V";
+const SLICE_EXPANDER_OPEN = "  ^\n ╱▩╲\n╱▨▩▧╲";
 
 class DissolveTextRenderer {
   constructor(element) {
@@ -204,7 +206,16 @@ class DissolveTextRenderer {
     this.label = element.textContent.replace(/\n$/, "");
     this.lines = this.label.split("\n");
     this.mode = element.dataset.dissolveMode || "char";
-    this.palette = [80, 160, 320, 640];
+    // Most site text uses ThaumMono's four discrete cuts; the body-copy
+    // companion instead morphs between its real 400/500 variable weights.
+    // Build layers from each element's declared states so both share the
+    // same dissolve engine without silently falling back to a wrong weight.
+    const declaredWeights = ["idle", "hover", "press", "inactive"]
+      .map((name) => this.weightFromDataset(name, Number.NaN))
+      .filter(Number.isFinite);
+    this.palette = declaredWeights.length
+      ? [...new Set(declaredWeights)].sort((a, b) => a - b)
+      : [80, 160, 320, 640];
     this.currentWeight = this.weightFromDataset("idle", 160);
     this.fromWeight = this.currentWeight;
     this.toWeight = this.currentWeight;
@@ -1002,13 +1013,13 @@ function buildPortfolioSlice(slice, index) {
   toggle.dataset.weightIdle = "80";
   toggle.dataset.weightHover = "160";
   toggle.dataset.weightPress = "320";
-  toggle.textContent = "▧▩▨  ";
+  toggle.textContent = SLICE_EXPANDER_CLOSED;
   toggle.setAttribute("aria-expanded", "false");
 
   const preview = document.createElement("p");
   preview.className = "portfolio-slice-description portfolio-slice-description-preview home-dissolve portfolio-dissolve";
-  preview.dataset.weightIdle = "80";
-  preview.dataset.weightHover = "160";
+  preview.dataset.weightIdle = "400";
+  preview.dataset.weightHover = "500";
 
   const extra = document.createElement("p");
   extra.className = "portfolio-slice-description portfolio-slice-description-extra";
@@ -1023,7 +1034,7 @@ function buildPortfolioSlice(slice, index) {
   };
 
   const buildDescriptionLayout = () => {
-    const charsPerLine = measureCharsPerLine(descriptionRow, 5, 44);
+    const charsPerLine = measureCharsPerLine(descriptionRow, 0, 52);
     const authoredLines = descriptionState.text.replace(/\r\n?/g, "\n").split("\n");
     if (authoredLines.length > 1) {
       descriptionState.firstLine = authoredLines.shift() || "";
@@ -1066,7 +1077,7 @@ function buildPortfolioSlice(slice, index) {
 
   const renderDescription = ({ expanded = section.classList.contains("is-expanded"), animate = false } = {}) => {
     buildDescriptionLayout();
-    const toggleLabel = expanded ? "▨▩▧  " : "▧▩▨  ";
+    const toggleLabel = expanded ? SLICE_EXPANDER_OPEN : SLICE_EXPANDER_CLOSED;
     setRenderedLabel(toggle, toggleLabel);
     toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
     section.classList.toggle("is-expanded", expanded);
@@ -1142,7 +1153,7 @@ function buildPortfolioSlice(slice, index) {
     toggle.addEventListener("click", () => {
       renderDescription({ expanded: !section.classList.contains("is-expanded"), animate: true });
     });
-    descriptionRow.append(toggle, preview, extra);
+    descriptionRow.append(preview, extra, toggle);
   }
 
   const appendStandardCopy = () => {
@@ -1744,17 +1755,17 @@ function buildPortfolioSlice(slice, index) {
     accordionToggle.dataset.weightHover = "160";
     accordionToggle.dataset.weightPress = "320";
     accordionToggle.setAttribute("aria-expanded", "false");
-    setRenderedLabel(accordionToggle, "▧▩▨  ");
+    setRenderedLabel(accordionToggle, SLICE_EXPANDER_CLOSED);
 
     const accordionLabel = document.createElement("p");
     accordionLabel.className = "portfolio-slice-description portfolio-slice-description-preview home-dissolve portfolio-dissolve";
-    accordionLabel.dataset.weightIdle = "80";
-    accordionLabel.dataset.weightHover = "160";
+    accordionLabel.dataset.weightIdle = "400";
+    accordionLabel.dataset.weightHover = "500";
     accordionLabel.textContent = "the work";
 
     const accordionRow = document.createElement("div");
     accordionRow.className = "portfolio-slice-description-row portfolio-accordion-row";
-    accordionRow.append(accordionToggle, accordionLabel);
+    accordionRow.append(accordionLabel, accordionToggle);
 
     const accordion = document.createElement("div");
     accordion.className = "portfolio-accordion";
@@ -1795,7 +1806,7 @@ function buildPortfolioSlice(slice, index) {
     const setAccordionOpen = (open) => {
       section.classList.toggle("is-accordion-open", open);
       accordionToggle.setAttribute("aria-expanded", open ? "true" : "false");
-      setRenderedLabel(accordionToggle, open ? "▨▩▧  " : "▧▩▨  ");
+      setRenderedLabel(accordionToggle, open ? SLICE_EXPANDER_OPEN : SLICE_EXPANDER_CLOSED);
     };
     accordionRow.addEventListener("click", () => setAccordionOpen(!section.classList.contains("is-accordion-open")));
 
