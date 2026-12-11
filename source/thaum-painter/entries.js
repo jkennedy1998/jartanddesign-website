@@ -21,7 +21,7 @@ this program is free for all; see the license documentation in the download for 
 happy painting!
 - J
 ## release notes
-v0.1.11 · **Full Changelog**: https://github.com/jkennedy1998/thaum-painter/compare/v0.1.9...v0.1.11
+v0.1.12 · **Full Changelog**: https://github.com/jkennedy1998/thaum-painter/compare/v0.1.11...v0.1.12
 
 ## preset
 carousel-media
